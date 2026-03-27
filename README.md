@@ -6,6 +6,20 @@ A Flask HTTP API that fetches a public Instagram post (image, video, or carousel
 
 ---
 
+## Project structure
+
+| File                    | Purpose                                                                 |
+|-------------------------|-------------------------------------------------------------------------|
+| `core.py`               | Shared logic — URL parsing, instaloader setup, and post fetching        |
+| `app.py`                | Flask server — exposes `POST /v1/post`, calls `core.py`                 |
+| `instagram-loader.py`   | CLI tool — downloads a post to disk for testing, also calls `core.py`  |
+| `requirements.txt`      | Python dependencies                                                     |
+| `Dockerfile`            | Container definition for running the Flask server                       |
+
+Both `app.py` and `instagram-loader.py` are thin wrappers around `core.py`, so any shared logic only needs to be changed in one place.
+
+---
+
 ## Dependencies
 
 | Library                                       | Version  | Purpose                                                                                                                                                                                     |
@@ -122,6 +136,26 @@ Supported URL formats:
 | ------ | -------------------------------------- |
 | `400`  | Missing or invalid URL in request body |
 | `502`  | Instagram fetch or download failed     |
+
+---
+
+## CLI (for testing)
+
+`instagram-loader.py` is a command-line tool that uses the same `core.py` logic but saves files to disk. Useful for testing without running the server.
+
+```bash
+python instagram-loader.py https://www.instagram.com/p/SHORTCODE/
+```
+
+Options:
+
+| Flag         | Description                                                        | Default       |
+|--------------|--------------------------------------------------------------------|---------------|
+| `url`        | Full Instagram post/reel URL (required)                            |               |
+| `-o / --output` | Directory to save downloaded files                              | `./downloads` |
+| `--login`    | Instagram username (password read from `INSTALOADER_PASSWORD` env) |               |
+
+Output is saved to `<output>/<shortcode>/` and the caption + file list is printed to stdout.
 
 ---
 
